@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function CourseDetail() {
   const { id } = useParams();
@@ -12,11 +12,7 @@ export default function CourseDetail() {
   const [error, setError] = useState('');
   const [actionMessage, setActionMessage] = useState({ text: '', type: '' });
 
-  useEffect(() => {
-    fetchCourseDetails();
-  }, [id]);
-
-  const fetchCourseDetails = async () => {
+  const fetchCourseDetails = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -28,7 +24,7 @@ export default function CourseDetail() {
       if (user && user.role === 'STUDENT') {
         const enrollmentsResponse = await apiClient.get('/api/enrollments');
         const isEnrolled = enrollmentsResponse.data.some(
-          (enrollment) => enrollment.course.id === parseInt(id)
+          (enrollment) => enrollment.course.id === parseInt(id, 10)
         );
         setEnrolled(isEnrolled);
       }
@@ -38,7 +34,11 @@ export default function CourseDetail() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, user, apiClient]);
+
+  useEffect(() => {
+    fetchCourseDetails();
+  }, [fetchCourseDetails]);
 
   const handleEnroll = async () => {
     setActionMessage({ text: '', type: '' });
@@ -52,6 +52,25 @@ export default function CourseDetail() {
         setActionMessage({ text: err.response.data.error, type: 'danger' });
       } else {
         setActionMessage({ text: 'Failed to enroll. Please try again.', type: 'danger' });
+      }
+    }
+  };
+
+  const handleUnenroll = async () => {
+    if (!window.confirm(`Are you sure you want to drop the course "${course?.title}"?`)) {
+      return;
+    }
+    setActionMessage({ text: '', type: '' });
+    try {
+      await apiClient.delete(`/api/courses/${id}/unenroll`);
+      setActionMessage({ text: `Successfully dropped "${course?.title}".`, type: 'success' });
+      setEnrolled(false);
+    } catch (err) {
+      console.error(err);
+      if (err.response && err.response.data && err.response.data.error) {
+        setActionMessage({ text: err.response.data.error, type: 'danger' });
+      } else {
+        setActionMessage({ text: 'Failed to drop course. Please try again.', type: 'danger' });
       }
     }
   };
@@ -149,15 +168,24 @@ export default function CourseDetail() {
           </div>
 
           {user?.role === 'STUDENT' && (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--glass-border)', paddingTop: '1.5rem' }}>
-              <button 
-                className="btn btn-primary" 
-                style={{ padding: '0.85rem 2rem' }}
-                disabled={enrolled}
-                onClick={handleEnroll}
-              >
-                {enrolled ? 'Already Enrolled' : 'Enroll in this Course'}
-              </button>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', borderTop: '1px solid var(--glass-border)', paddingTop: '1.5rem' }}>
+              {enrolled ? (
+                <button 
+                  className="btn btn-danger" 
+                  style={{ padding: '0.85rem 2rem' }}
+                  onClick={handleUnenroll}
+                >
+                  Drop Course
+                </button>
+              ) : (
+                <button 
+                  className="btn btn-primary" 
+                  style={{ padding: '0.85rem 2rem' }}
+                  onClick={handleEnroll}
+                >
+                  Enroll in this Course
+                </button>
+              )}
             </div>
           )}
 

@@ -47,10 +47,8 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println(">>> Initialized Default Student Account: student@settribe.com / student123");
         }
 
-        // 3. Seed Starter Courses if fewer than 5 courses exist
-        if (courseRepository.count() < 5) {
-            courseRepository.deleteAll(); // Clean reset to ensure fresh 5 courses
-
+        // 3. Seed Starter Courses if catalog is empty
+        if (courseRepository.count() == 0) {
             Course course1 = new Course();
             course1.setTitle("Full Stack Web Development with Spring Boot & React");
             course1.setDescription("Master modern web application development using Spring Boot 3 REST APIs, Spring Security with JWT authentication, and React with Vite.");

@@ -33,25 +33,22 @@ StudentCourseMangSys/
 
 ### 1. Run the Spring Boot Backend
 
-Open your terminal, navigate to the `backend/` directory, and run the following:
+Open your terminal, navigate to the `backend/` directory, and run:
 
-#### On Windows (PowerShell):
-If your default Java version is Java 8 JRE and you encounter a compiler missing error, run:
+#### On Windows (PowerShell / CMD):
 ```powershell
-# Set JAVA_HOME to a JDK path (adjust if your JDK is installed elsewhere)
-$env:JAVA_HOME="C:\Program Files\Java\jdk1.8.0_202"
-mvn spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
-Otherwise, simply run:
+#### On Linux / macOS:
 ```bash
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
-The backend server will start running on **`http://localhost:8080`**.
+The backend server will start running on **`http://localhost:8081`**.
 
 #### H2 Database Console
 You can access the in-memory database graphical console at:
-- **URL:** [http://localhost:8080/h2-console](http://localhost:8080/h2-console)
+- **URL:** [http://localhost:8081/h2-console](http://localhost:8081/h2-console)
 - **JDBC URL:** `jdbc:h2:mem:student_course_db`
 - **Username:** `sa`
 - **Password:** *(leave empty)*
@@ -63,26 +60,30 @@ You can access the in-memory database graphical console at:
 Open a new terminal window, navigate to the `frontend/` directory, and run:
 
 ```bash
-# Install Node dependencies
+# Install Node dependencies (if not installed)
 npm install
 
 # Start the local Vite development server
 npm run dev
 ```
 
-The frontend application will start running on **`http://localhost:5173`** (or the port shown in your terminal). Open this address in your browser.
+The frontend application will start running on **`http://localhost:5174`** (or the port shown in your terminal). Open this address in your browser.
 
 ---
 
 ## Role-Based Logins (Testing Credentials)
 
-No default users are created initially (database is blank at start). 
-1. Open the application at `http://localhost:5173/register`.
-2. Select **Administrator** as the role, enter your details, and click **Create Account**. 
-3. Register a second account with the **Student** role.
-4. Go to `http://localhost:5173/login` to sign in. 
+Pre-seeded testing credentials are created automatically on first run:
+- **Administrator Account:** `admin@settribe.com` / `admin123`
+- **Student Account:** `student@settribe.com` / `student123`
+
+You can also register new accounts anytime:
+1. Open the application at `http://localhost:5174/register`.
+2. Select **Administrator** or **Student** as the role, enter your details, and click **Create Account**. 
+3. Go to `http://localhost:5174/login` to sign in. 
    - **Administrators** are redirected to the Course Management Control Panel to **Add, Edit, and Delete** courses.
-   - **Students** are redirected to the Study Dashboard to search courses by instructor name, **View Details**, and **Enroll** in courses.
+   - **Students** are redirected to the Study Dashboard to search courses by instructor name, **View Details**, **Enroll**, and **Drop** courses.
+
 
 ---
 
@@ -100,7 +101,7 @@ If you wish to run the project using a real MySQL instance:
    spring.datasource.driverClassName=com.mysql.cj.jdbc.Driver
    spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect
    ```
-5. Restart the backend application. Spring Boot will automatically create the tables on start.
+5. Restart the backend application. Spring Booautomatically create the tables on start.
 
 ---
 

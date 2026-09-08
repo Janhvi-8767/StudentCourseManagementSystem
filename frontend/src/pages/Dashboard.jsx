@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function Dashboard() {
   const [courses, setCourses] = useState([]);
@@ -13,12 +13,7 @@ export default function Dashboard() {
   const { user, logout, apiClient } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchCourses();
-    fetchEnrollments();
-  }, []);
-
-  const fetchCourses = async (instructorQuery = '') => {
+  const fetchCourses = useCallback(async (instructorQuery = '') => {
     setLoadingCourses(true);
     setError('');
     try {
@@ -34,9 +29,9 @@ export default function Dashboard() {
     } finally {
       setLoadingCourses(false);
     }
-  };
+  }, [apiClient]);
 
-  const fetchEnrollments = async () => {
+  const fetchEnrollments = useCallback(async () => {
     setLoadingEnrollments(true);
     try {
       const response = await apiClient.get('/api/enrollments');
@@ -46,7 +41,12 @@ export default function Dashboard() {
     } finally {
       setLoadingEnrollments(false);
     }
-  };
+  }, [apiClient]);
+
+  useEffect(() => {
+    fetchCourses();
+    fetchEnrollments();
+  }, [fetchCourses, fetchEnrollments]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -70,6 +70,25 @@ export default function Dashboard() {
         setActionMessage({ text: err.response.data.error, type: 'danger' });
       } else {
         setActionMessage({ text: 'Failed to enroll in course. Please try again.', type: 'danger' });
+      }
+    }
+  };
+
+  const handleUnenroll = async (courseId, courseTitle) => {
+    if (!window.confirm(`Are you sure you want to drop the course "${courseTitle}"?`)) {
+      return;
+    }
+    setActionMessage({ text: '', type: '' });
+    try {
+      await apiClient.delete(`/api/courses/${courseId}/unenroll`);
+      setActionMessage({ text: `Successfully dropped "${courseTitle}".`, type: 'success' });
+      fetchEnrollments();
+    } catch (err) {
+      console.error(err);
+      if (err.response && err.response.data && err.response.data.error) {
+        setActionMessage({ text: err.response.data.error, type: 'danger' });
+      } else {
+        setActionMessage({ text: 'Failed to drop course. Please try again.', type: 'danger' });
       }
     }
   };
@@ -137,10 +156,17 @@ export default function Dashboard() {
                     <div className="card-actions">
                       <button 
                         className="btn btn-secondary" 
-                        style={{ width: '100%' }}
+                        style={{ flex: 1 }}
                         onClick={() => navigate(`/courses/${enrollment.course.id}`)}
                       >
-                        View Material
+                        Details
+                      </button>
+                      <button 
+                        className="btn btn-danger" 
+                        style={{ flex: 1 }}
+                        onClick={() => handleUnenroll(enrollment.course.id, enrollment.course.title)}
+                      >
+                        Drop Course
                       </button>
                     </div>
                   </div>

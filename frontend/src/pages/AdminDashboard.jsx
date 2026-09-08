@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function AdminDashboard() {
   const [courses, setCourses] = useState([]);
@@ -25,18 +25,7 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  useEffect(() => {
-    fetchCourses();
-    
-    // Check if redirecting from CourseDetail to edit
-    if (location.state?.editCourseId) {
-      const editId = location.state.editCourseId;
-      // Trigger edit mode for that course
-      openEditModalById(editId);
-    }
-  }, [location.state]);
-
-  const fetchCourses = async () => {
+  const fetchCourses = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -48,7 +37,7 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [apiClient]);
 
   const openAddModal = () => {
     setModalMode('ADD');
@@ -61,7 +50,7 @@ export default function AdminDashboard() {
     setShowModal(true);
   };
 
-  const openEditModal = (course) => {
+  const openEditModal = useCallback((course) => {
     setModalMode('EDIT');
     setSelectedCourseId(course.id);
     setTitle(course.title);
@@ -70,16 +59,26 @@ export default function AdminDashboard() {
     setDuration(course.duration);
     setFormError('');
     setShowModal(true);
-  };
+  }, []);
 
-  const openEditModalById = async (id) => {
+  const openEditModalById = useCallback(async (id) => {
     try {
       const response = await apiClient.get(`/api/courses/${id}`);
       openEditModal(response.data);
     } catch (err) {
       console.error(err);
     }
-  };
+  }, [apiClient, openEditModal]);
+
+  useEffect(() => {
+    fetchCourses();
+    
+    // Check if redirecting from CourseDetail to edit
+    if (location.state?.editCourseId) {
+      const editId = location.state.editCourseId;
+      openEditModalById(editId);
+    }
+  }, [location.state, fetchCourses, openEditModalById]);
 
   const handleDelete = async (id, courseTitle) => {
     if (!window.confirm(`Are you sure you want to delete the course "${courseTitle}"?`)) {

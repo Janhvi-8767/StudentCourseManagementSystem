@@ -1,7 +1,7 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { AuthContext } from './AuthContextCore';
 
-const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
@@ -12,8 +12,7 @@ export const AuthProvider = ({ children }) => {
         return parsed && parsed.role ? parsed : null;
       }
       return null;
-    } catch (e) {
-      console.error("Error parsing user from localStorage:", e);
+    } catch {
       return null;
     }
   });
@@ -36,7 +35,7 @@ export const AuthProvider = ({ children }) => {
           return null;
         }
         return savedToken;
-      } catch (e) {
+      } catch {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         return null;
@@ -49,7 +48,7 @@ export const AuthProvider = ({ children }) => {
 
   // Configure base API client
   const apiClient = axios.create({
-    baseURL: 'http://localhost:8080',
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8081',
   });
 
   // Attach token if present
@@ -102,4 +101,3 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
