@@ -105,5 +105,36 @@ If you wish to run the project using a real MySQL instance:
 
 ---
 
+---
+
+## Running with Docker (One-Command Setup)
+
+You can run both the Backend and Frontend together using Docker Compose:
+
+### 1. Build and Run All Services
+```bash
+docker compose up --build
+```
+
+- **Frontend:** [http://localhost:3000](http://localhost:3000)
+- **Backend API:** [http://localhost:8081](http://localhost:8081)
+- **H2 Database Console:** [http://localhost:8081/h2-console](http://localhost:8081/h2-console)
+
+### 2. Run Backend Docker Container Only
+```bash
+cd backend
+docker build -t course-backend .
+docker run -p 8081:8081 course-backend
+```
+
+### 3. Run Frontend Docker Container Only
+```bash
+cd frontend
+docker build -t course-frontend .
+docker run -p 3000:80 course-frontend
+```
+
+---
+
 ## SQL Queries Deliverable
-The schema DDL is located in [`schema.sql`](file:///c:/Inters%20Proj%20Ass/StudentCourseMangSys/schema.sql) and the SQL assessment queries are located in [`queries.sql`](file:///c:/Inters%20Proj%20Ass/StudentCourseMangSys/queries.sql) in the project root.
+The schema DDL is located in [`schema.sql`](file:///c:/Inters%20Project%20Ass/Student-Course-Mang/database/schema.sql) and the SQL assessment queries are located in [`queries.sql`](file:///c:/Inters%20Project%20Ass/Student-Course-Mang/database/queries.sql).

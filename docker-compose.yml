@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: course-mgmt-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+      # To connect to external/compose MySQL, uncomment environment variables below:
+      # - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/student_course_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      # - SPRING_DATASOURCE_USERNAME=root
+      # - SPRING_DATASOURCE_PASSWORD=root
+      # - SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://localhost:8081
+    container_name: course-mgmt-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Optional MySQL service (Uncomment if you want to use containerized MySQL instead of default H2)
+  # mysql:
+  #   image: mysql:8.0
+  #   container_name: course-mgmt-mysql
+  #   ports:
+  #     - "3306:3306"
+  #   environment:
+  #     MYSQL_DATABASE: student_course_db
+  #     MYSQL_ROOT_PASSWORD: root
+  #   volumes:
+  #     - mysql-data:/var/lib/mysql
+  #     - ./database/schema.sql:/docker-entrypoint-initdb.d/init.sql
+  #   restart: unless-stopped
+
+# volumes:
+#   mysql-data:
